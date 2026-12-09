@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ちんすこうスロット</title>
+<meta name="claude:search" content="ちんすこうスロット。ボタンを押すと「ち」「ん」「す」「こ」「う」の5つのリールが回転し、左から順に自動で止まる。止まった文字に決まった単語が並ぶと、その文字が吹き飛ぶ。沖縄の赤瓦色の筐体に、ちんすこう色のリールが並ぶシンプルなスロットゲーム。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=M+PLUS+Rounded+1c:wght@500;800&display=swap">
+<style>
+/*
+VOICE: 沖縄みやげ屋の店先に置かれた、ちょっとおバカで陽気なスロット
+IDEA: 赤瓦色の筐体に、ちんすこう(焼き菓子)の形をしたリール窓
+PICTURE: 5本のリール。ちんすこう色のタイルに一文字ずつ
+COLOUR and TYPE: 海の青の地、赤瓦の朱、ちんすこうの黄金色 / Dela Gothic One + M PLUS Rounded
+LAYOUT: 中央に筐体ひとつ、下に大きなボタンと戦績
+*/
+:root{color-scheme:light dark;
+  --bg:light-dark(#1d8fb8,#0b2c3d);--sea2:light-dark(#4fb7d8,#12465e);
+  --ink:light-dark(#fff,#f4ecdf);
+  --red:#c5402e;--red-d:#8e2a1d;--red-l:#e46a52;
+  --gold:#e9c27c;--gold-d:#b8863f;--gold-l:#f8e2ae;--brown:#5b3412}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100vh;background:
+  radial-gradient(120% 60% at 50% 110%,var(--sea2),transparent 60%),var(--bg);
+  color:var(--ink);font:16px/1.55 "M PLUS Rounded 1c",system-ui,sans-serif;overflow-x:clip;
+  display:flex;flex-direction:column;align-items:center;padding:clamp(20px,4vw,48px) 16px}
+h1{font:400 clamp(30px,6vw,48px)/1.05 "Dela Gothic One",sans-serif;margin:0 0 6px;text-align:center;
+  text-shadow:0 4px 0 rgba(0,0,0,.18)}
+.sub{margin:0 0 24px;opacity:.9;text-align:center}
+.cab{width:min(640px,100%);background:linear-gradient(var(--red-l),var(--red) 18%,var(--red) 80%,var(--red-d));
+  border-radius:28px;padding:clamp(14px,3vw,26px) clamp(14px,3vw,26px) 0;
+  box-shadow:0 18px 0 var(--red-d),0 30px 50px rgba(0,0,0,.35),inset 0 2px 0 rgba(255,255,255,.35)}
+.marquee{display:flex;justify-content:center;gap:8px;margin-bottom:14px}
+.lamp{width:12px;height:12px;border-radius:50%;background:#ffd86b;box-shadow:0 0 8px #ffd86b;opacity:.35;transition:opacity .15s}
+.cab.spinning .lamp{animation:blink .5s infinite alternate}
+.cab.spinning .lamp:nth-child(even){animation-delay:.25s}
+.cab.win .lamp{opacity:1;animation:blink .12s infinite alternate}
+@keyframes blink{from{opacity:.25}to{opacity:1}}
+.window{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(5px,1.4vw,10px);
+  background:#2a160a;border-radius:16px;padding:clamp(6px,1.4vw,12px);box-shadow:inset 0 6px 14px rgba(0,0,0,.6)}
+.reel{position:relative;height:clamp(84px,20vw,130px);overflow:hidden;border-radius:12px;
+  background:linear-gradient(var(--gold-l),var(--gold) 45%,var(--gold-d));
+  box-shadow:inset 0 0 0 3px rgba(91,52,18,.25)}
+.reel::after{content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(rgba(42,22,10,.55),transparent 28%,transparent 72%,rgba(42,22,10,.55))}
+.strip{position:absolute;left:0;right:0;top:0;will-change:transform}
+.cell{height:clamp(84px,20vw,130px);display:grid;place-items:center;
+  font:400 clamp(34px,9vw,64px)/1 "Dela Gothic One",sans-serif;color:var(--brown);
+  text-shadow:0 2px 0 rgba(255,255,255,.45)}
+.cab{position:relative}
+.pops{position:fixed;inset:0;pointer-events:none;z-index:50;overflow:hidden}
+.pop{position:absolute;display:grid;place-items:center;border-radius:12px;
+  font:400 clamp(34px,9vw,64px)/1 "Dela Gothic One",sans-serif;color:var(--brown);
+  background:linear-gradient(#fff3c9,#ffd86b);box-shadow:0 0 0 3px #fff,0 10px 24px rgba(0,0,0,.45);
+  animation:blast 1.4s cubic-bezier(.4,.05,.75,.7) both}
+.cab.boom{animation:shake .35s}
+.spark{position:absolute;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:#fff6c2;
+  box-shadow:0 0 12px 4px #ffd86b;animation:spark .7s cubic-bezier(.1,.7,.3,1) both}
+@keyframes spark{from{transform:translate(0,0) scale(1.2);opacity:1}to{transform:translate(var(--sx),var(--sy)) scale(0);opacity:0}}
+.flash{position:absolute;border-radius:50%;background:radial-gradient(#fff 0,rgba(255,236,150,.8) 30%,transparent 70%);
+  animation:flash .45s ease-out both}
+@keyframes flash{from{transform:scale(.3);opacity:1}to{transform:scale(2.4);opacity:0}}
+@keyframes shake{20%{transform:translate(-6px,3px)}40%{transform:translate(6px,-3px)}60%{transform:translate(-4px,2px)}80%{transform:translate(3px,-1px)}}
+/* 一瞬ふくらんで、ランダムな方向へ回転しながら吹き飛ぶ */
+@keyframes blast{
+  0%{transform:translate(0,0) scale(1) rotate(0);opacity:1}
+  12%{transform:translate(0,-25%) scale(1.4) rotate(0);opacity:1}
+  100%{transform:translate(var(--dx),var(--dy)) scale(1.6) rotate(var(--rot));opacity:1}}
+.msg{min-height:clamp(70px,13vw,92px);display:grid;place-items:center;margin:0;text-align:center;font-weight:800;font-size:clamp(18px,4vw,24px);color:#fff}
+.cab.win .msg{font-size:clamp(22px,5vw,30px);letter-spacing:.04em;color:#ffe48a;text-shadow:0 2px 0 rgba(0,0,0,.3);animation:pop .4s ease-out}
+@keyframes pop{from{transform:scale(.6)}to{transform:scale(1)}}
+.btn{display:block;margin:44px auto 4px;width:clamp(150px,40vw,200px);aspect-ratio:1;border-radius:50%;border:0;cursor:pointer;
+  font:400 clamp(22px,5vw,30px)/1 "Dela Gothic One",sans-serif;color:var(--brown);
+  background:radial-gradient(circle at 35% 30%,var(--gold-l),var(--gold) 55%,var(--gold-d));
+  box-shadow:0 10px 0 #7a4f1c,0 16px 24px rgba(0,0,0,.35);transition:transform .08s,box-shadow .08s}
+.btn:active:not(:disabled){transform:translateY(8px);box-shadow:0 2px 0 #7a4f1c,0 4px 10px rgba(0,0,0,.35)}
+.btn:disabled{filter:saturate(.5) brightness(.85);cursor:default}
+.btn:focus-visible{outline:4px solid #fff;outline-offset:6px}
+.hint{text-align:center;font-size:13px;opacity:.85;margin:10px 0 0}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;width:min(640px,100%);margin-top:40px}
+.stat{background:rgba(0,0,0,.16);border-radius:14px;padding:12px;text-align:center}
+.stat b{display:block;font:400 clamp(22px,5vw,30px)/1.1 "Dela Gothic One",sans-serif}
+.stat span{font-size:13px;opacity:.9}
+.log{width:min(640px,100%);margin-top:16px;font-size:15px}
+.log ol{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+.log li{background:rgba(0,0,0,.16);border-radius:8px;padding:3px 10px;letter-spacing:.05em}
+.reset{background:none;border:0;color:inherit;text-decoration:underline;cursor:pointer;font:inherit;font-size:13px;opacity:.85;margin-top:10px;padding:10px}
+.log li.h{background:rgba(255,216,107,.35)}
+</style>
+</head>
+<body>
+<h1>ちんすこうスロット</h1>
+<p class="sub">「ち・ん・す・こ・う」の5文字が回るだけのスロット</p>
+
+<div class="cab" id="cab">
+  <div class="marquee" aria-hidden="true"><i class="lamp"></i><i class="lamp"></i><i class="lamp"></i><i class="lamp"></i><i class="lamp"></i><i class="lamp"></i><i class="lamp"></i><i class="lamp"></i><i class="lamp"></i></div>
+  <div class="window" id="win" aria-label="リール"></div>
+  <p class="msg" id="msg" aria-live="polite">ボタンを押してね</p>
+</div>
+
+<button class="btn" id="spin">回す</button>
+<p class="hint">スペースキーでも回せます</p>
+
+<div class="stats">
+  <div class="stat"><b id="sTotal">0</b><span>回した回数</span></div>
+  <div class="stat"><b id="sWord">0</b><span>単語が出た回数</span></div></div>
+<div class="log"><ol id="log"></ol><button class="reset" id="reset">記録をリセット</button></div>
+<div class="pops" id="pops" aria-hidden="true"></div>
+
+<script>
+{
+const CH=['ち','ん','す','こ','う'];
+const N=5, KEY='chinsuko-slot-v1';
+const WORDS=['うんこ','ちんこ','ちんちん','うんち','すこ','すこすこ'];
+// 結果の中に含まれる単語を探す。長い単語に完全に含まれる短い単語は除く
+function findWords(s){
+  const all=[];
+  for(const w of WORDS){let i=s.indexOf(w);while(i>=0){all.push({w,a:i,b:i+w.length});i=s.indexOf(w,i+1)}}
+  return all.filter(m=>!all.some(o=>o!==m&&o.b-o.a>m.b-m.a&&o.a<=m.a&&o.b>=m.b));
+}
+const pops=document.getElementById('pops');
+function popOut(idx,chars){
+  pops.innerHTML='';
+  const reels=document.querySelectorAll('.reel');
+  const w=win.getBoundingClientRect(), cx=w.left+w.width/2;
+  for(const i of idx){
+    const r=reels[i].getBoundingClientRect();
+    const el=document.createElement('div');el.className='pop';el.textContent=chars[i];el.style.animationDelay=(pops.querySelectorAll('.pop').length*0.06)+'s';
+    Object.assign(el.style,{left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px'});
+    // リールの中心から外側へ。左のリールは左上、右のリールは右上へ、画面の外まで飛ばす
+    const side=Math.sign(r.left+r.width/2-cx)||(Math.random()<.5?-1:1);
+    const ang=(-90+side*(25+Math.random()*45))*Math.PI/180, dist=Math.max(innerWidth,innerHeight)*(1.1+Math.random()*.4);
+    el.style.setProperty('--dx',Math.cos(ang)*dist+'px');
+    el.style.setProperty('--dy',Math.sin(ang)*dist+'px');
+    el.style.setProperty('--rot',(Math.random()<.5?-1:1)*(360+Math.random()*540)+'deg');
+    el.addEventListener('animationend',()=>el.remove());
+    pops.appendChild(el);
+    // 飛び出す瞬間の閃光と火花
+    const x=r.left+r.width/2,y=r.top+r.height/2;
+    const f=document.createElement('div');f.className='flash';
+    Object.assign(f.style,{left:(x-r.width)+'px',top:(y-r.width)+'px',width:r.width*2+'px',height:r.width*2+'px'});
+    f.addEventListener('animationend',()=>f.remove());pops.insertBefore(f,el);
+    for(let k=0;k<10;k++){
+      const s=document.createElement('div');s.className='spark';
+      const a=Math.random()*Math.PI*2,d=r.width*(.8+Math.random()*1.2);
+      Object.assign(s.style,{left:x+'px',top:y+'px'});
+      s.style.setProperty('--sx',Math.cos(a)*d+'px');s.style.setProperty('--sy',Math.sin(a)*d+'px');
+      s.addEventListener('animationend',()=>s.remove());pops.insertBefore(s,el);
+    }
+  }
+  cab.classList.remove('boom');cab.offsetWidth;cab.classList.add('boom');
+}
+const win=document.getElementById('win'),cab=document.getElementById('cab'),msg=document.getElementById('msg'),btn=document.getElementById('spin');
+let st={total:0,words:0,log:[]};
+try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&typeof s.total==='number')st=s}catch(e){}
+let current=['ち','ん','す','こ','う'];
+let busy=false;
+
+win.innerHTML=Array.from({length:N},(_,i)=>`<div class="reel"><div class="strip" id="r${i}"><div class="cell">${current[i]}</div></div></div>`).join('');
+const rnd=()=>CH[Math.floor(Math.random()*CH.length)];
+
+function render(){
+  document.getElementById('sTotal').textContent=st.total;
+  document.getElementById('sWord').textContent=st.words||0;
+  const ol=document.getElementById('log');ol.innerHTML='';
+  for(const r of st.log){const li=document.createElement('li');li.textContent=r;if(findWords(r).length)li.className='h';ol.appendChild(li)}
+}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}}
+
+function spinReel(i,result,dur){
+  return new Promise(res=>{
+    const strip=document.getElementById('r'+i);
+    const h=strip.parentElement.clientHeight;
+    const count=8+i*3;
+    const chars=[current[i]];
+    for(let k=0;k<count;k++)chars.push(rnd());
+    chars.push(result);
+    strip.style.transition='none';
+    strip.style.transform='translateY(0)';
+    strip.innerHTML=chars.map(c=>`<div class="cell">${c}</div>`).join('');
+    strip.offsetHeight;
+    strip.style.transition=`transform ${dur}s cubic-bezier(.15,.6,.25,1.08)`;
+    strip.style.transform=`translateY(${-(chars.length-1)*h}px)`;
+    strip.addEventListener('transitionend',()=>{
+      strip.style.transition='none';
+      strip.innerHTML=`<div class="cell">${result}</div>`;
+      strip.style.transform='translateY(0)';
+      res();
+    },{once:true});
+  });
+}
+
+async function spin(){
+  if(busy)return;busy=true;btn.disabled=true;
+  cab.classList.remove('win');cab.classList.add('spinning');
+  msg.textContent='回転中…';pops.innerHTML='';
+  const result=Array.from({length:N},rnd);
+  await Promise.all(result.map((c,i)=>spinReel(i,c,0.5+i*0.125)));
+  current=result;
+  const word=result.join('');
+  st.total++;
+  const found=findWords(word);
+  const idx=new Set();found.forEach(m=>{for(let k=m.a;k<m.b;k++)idx.add(k)});
+  if(found.length){st.words=(st.words||0)+1;cab.classList.add('win');msg.textContent=found.map(m=>`「${m.w}」`).join('')+' が出た!'}
+  else msg.textContent=`「${word}」`;
+  if(idx.size)popOut([...idx].sort((a,b)=>a-b),result);
+  st.log.unshift(word);st.log=st.log.slice(0,20);
+  save();render();
+  cab.classList.remove('spinning');busy=false;btn.disabled=false;btn.focus();
+}
+
+btn.addEventListener('click',spin);
+document.addEventListener('keydown',e=>{if(e.code==='Space'&&e.target===document.body){e.preventDefault();spin()}});
+document.getElementById('reset').addEventListener('click',()=>{st={total:0,words:0,log:[]};save();render()});
+
+render();
+}
+</script>
+</body>
+</html>
